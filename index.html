@@ -92,7 +92,7 @@
   var COARSE = (window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
   var dpr = 1, fitScale = 1, ox = 0, oy = 0, cssW = 0, cssH = 0;
   function resize() {
-    dpr = COARSE ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
     cssW = window.innerWidth; cssH = window.innerHeight;
     canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
     fitScale = Math.min(cssW / VIEW_W, cssH / VIEW_H);
