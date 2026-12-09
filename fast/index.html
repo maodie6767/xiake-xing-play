@@ -368,23 +368,42 @@
   var touchMode = false;
   var shopOpen = false, shopSel = 0, firstFree = R.shopFirstFree;
   /* 跨时空对话扫盲：霞客湾调度员湾湾(2026) ↔ 少年徐霞客(1607) */
+  var SPEAKERS = {
+    wan: { name: '霞客湾 · 湾湾（2026 · 跨时空调度）', col: NEON, face: 'drone' },
+    mu: { name: '徐母（1607 · 江阴）', col: OCH, face: 'mother' },
+    jing: { name: '静闻和尚（1637 · 同行）', col: GREEN_L, face: 'monk' },
+    chuan: { name: '太湖船夫', col: IND_L, face: 'boatman' }
+  };
   var DLG_INTRO = [
-    '滴——跨时空链路接通。我是霞客湾补给站调度员「湾湾」，从公元2026年向你喊话。',
-    '少年，你要从胜水桥出发去旅行对吧？左右走路、空格跳；手机用摇杆和「跳」按钮。',
-    '跳起来后再按一次跳，我远程给你的竹杖加个点地弹射，弹更高；往下掉时按住跳，帮你撑开油纸伞慢慢飘。',
-    '看到名胜站住一秒，我帮你扫描进《游记》图鉴；碰到小动物踩一下借个力，别伤它们。',
-    '捡铜钱存钱袋；按B开补给站下单，我派无人机空投到你书筐。挨打会掉钱记得捡回。终点盖章台见！'
+    { who: 'mu', text: '冠儿戴好。娘把这顶远游冠给你——男儿志在四方，别学盆里的松，长不大。' },
+    { who: 'mu', text: '走路用左右键，跳按空格；手机用摇杆和「跳」按钮。娘不拦你，只盼你一路记下来。' },
+    { who: 'wan', text: '滴——跨时空链路接通。我是2026年霞客湾调度员湾湾，替四百年后的家乡给你兜底。' },
+    { who: 'wan', text: '跳起后再按一次跳=竹杖点地弹更高；下落按住跳=开油纸伞慢慢飘。看到名胜站一秒我帮你记进游记。' },
+    { who: 'wan', text: '捡铜钱按B下单，我派无人机空投书筐。踩小动物借力别伤它们。挨打会掉钱记得捡回。终点盖章台见！' }
+  ];
+  var DLG_MOTHER2 = [
+    { who: 'mu', text: '这胜水桥，你每次出门都过。站一站，把它记进游记——娘等你回来讲给我听。' }
+  ];
+  var DLG_BOAT = [
+    { who: 'chuan', text: '客官，湖上的船会走，看准了再跳；我的鸬鹚调皮，会叼你的钱，踩它背就还你。' },
+    { who: 'chuan', text: '茶山往上爬有隐藏印章；太湖石有漏孔，钻得进。慢慢走，湖不催人。' }
+  ];
+  var DLG_JING = [
+    { who: 'jing', text: '阿弥陀佛。贫僧静闻，愿同行万里。众生皆苦，踩背借力即可，莫伤性命。' },
+    { who: 'jing', text: '贫僧血写法华经，托你带到鸡足山。一路所见所闻，替贫僧也记一笔——观测即慈悲。' }
   ];
   var DLG_FULL = DLG_INTRO.concat([
-    '【白话对照】"撑跳"=竹杖点地弹更高；"滑翔"=开伞慢慢飘；"观测"=站住一秒记录。',
-    '【白话对照】"图鉴"=游记收集册；"钱包"=铜钱袋；"补给站"=商店；"不杀生"=踩背借力不伤害。',
-    '【白话对照】"散钱"=挨打掉钱可捡回；"秘印"=高处小路尽头的隐藏印章；"连弹"=连续点地弹跳。',
-    '命是3盏灯：掉水里或被碰扣一盏，扣完重来；钱和记录不丢。放心走，四百年后我给你兜底。'
+    { who: 'wan', text: '【白话对照】"撑跳"=竹杖点地弹更高；"滑翔"=开伞慢慢飘；"观测"=站住一秒记录。' },
+    { who: 'wan', text: '【白话对照】"图鉴"=游记收集册；"钱包"=铜钱袋；"补给站"=商店；"不杀生"=踩背借力不伤害。' },
+    { who: 'wan', text: '【白话对照】"散钱"=挨打掉钱可捡回；"秘印"=高处小路尽头的隐藏印章；"连弹"=连续点地弹跳。' },
+    { who: 'wan', text: '命是3盏灯：掉水里或被碰扣一盏，扣完重来；钱和记录不丢。放心走，四百年后我给你兜底。' },
+    { who: 'jing', text: '贫僧补一句：高处小路尽头的印章，是替那些没能走到的人盖的。替他们走到，就是功德。' }
   ]);
   var dlgOpen = false, dlgLines = [], dlgIdx = 0, dlgChar = 0;
   function openDlg(lines) { dlgLines = lines; dlgIdx = 0; dlgChar = 0; dlgOpen = true; }
   function dlgAdvance() {
-    if (dlgChar < dlgLines[dlgIdx].length) { dlgChar = dlgLines[dlgIdx].length; return; }
+    var cur = dlgLines[dlgIdx];
+    if (dlgChar < cur.text.length) { dlgChar = cur.text.length; return; }
     dlgIdx++; dlgChar = 0;
     if (dlgIdx >= dlgLines.length) { dlgOpen = false; dlgIdx = 0; }
   }
@@ -639,7 +658,13 @@
         if (introT >= INTRO_TOTAL) { phase = 'title'; introSeg = -1; }
       }
     }
-    if (dlgOpen) { dlgChar = Math.min(dlgLines[dlgIdx].length, dlgChar + dt * 28); }
+    if (dlgOpen) { dlgChar = Math.min(dlgLines[dlgIdx].text.length, dlgChar + dt * 28); }
+    /* 角色对话触发点 */
+    if (phase === 'playing' && !dlgOpen && !shopOpen) {
+      if (li === 0 && !taught.mu2 && hero.x > 1600) { taught.mu2 = true; openDlg(DLG_MOTHER2); }
+      else if (li === 1 && !taught.boat && hero.x > 3300) { taught.boat = true; openDlg(DLG_BOAT); }
+      else if (li === 1 && !taught.jing && hero.x > 5000) { taught.jing = true; openDlg(DLG_JING); }
+    }
     if (phase !== 'playing' || shopOpen || dlgOpen) return;
 
     elapsed += dt;
@@ -1735,19 +1760,45 @@
     }
     g.fillText(line, x, yy);
   }
+  function drawFace(g, face, t) {
+    if (face === 'drone') { g.scale(0.8, 0.8); drawDrone(g, 0, 0, t); return; }
+    if (face === 'mother') {
+      g.fillStyle = OCH_D; g.beginPath(); g.moveTo(-16, 26); g.quadraticCurveTo(0, -6, 16, 26); g.closePath(); g.fill();
+      g.fillStyle = '#f0d9b8'; g.beginPath(); g.arc(0, -8, 11, 0, TAU); g.fill();
+      g.fillStyle = '#cfcfcf'; g.beginPath(); g.arc(0, -16, 9, Math.PI, 0); g.fill(); g.beginPath(); g.arc(0, -24, 5, 0, TAU); g.fill();
+      g.fillStyle = INK; g.beginPath(); g.arc(-4, -8, 1.4, 0, TAU); g.fill(); g.beginPath(); g.arc(4, -8, 1.4, 0, TAU); g.fill();
+      g.strokeStyle = INK; g.lineWidth = 1.2; g.beginPath(); g.arc(0, -4, 3, 0.2, Math.PI - 0.2); g.stroke();
+      return;
+    }
+    if (face === 'monk') {
+      g.fillStyle = GREEN; g.beginPath(); g.moveTo(-16, 26); g.quadraticCurveTo(0, -4, 16, 26); g.closePath(); g.fill();
+      g.fillStyle = '#e8cfa8'; g.beginPath(); g.arc(0, -10, 11, 0, TAU); g.fill();
+      g.fillStyle = OCH; for (var i = -2; i <= 2; i++) { g.beginPath(); g.arc(i * 5, 12 + Math.abs(i) * 2, 2.2, 0, TAU); g.fill(); }
+      g.fillStyle = INK; g.beginPath(); g.arc(-4, -10, 1.4, 0, TAU); g.fill(); g.beginPath(); g.arc(4, -10, 1.4, 0, TAU); g.fill();
+      g.strokeStyle = INK; g.lineWidth = 1.2; g.beginPath(); g.arc(0, -6, 3, 0.2, Math.PI - 0.2); g.stroke();
+      return;
+    }
+    /* boatman */
+    g.fillStyle = IND; g.beginPath(); g.moveTo(-16, 26); g.quadraticCurveTo(0, -2, 16, 26); g.closePath(); g.fill();
+    g.fillStyle = '#e8cfa8'; g.beginPath(); g.arc(0, -8, 10, 0, TAU); g.fill();
+    g.fillStyle = OCH; g.beginPath(); g.moveTo(-16, -12); g.quadraticCurveTo(0, -26, 16, -12); g.closePath(); g.fill();
+    g.fillStyle = INK; g.beginPath(); g.arc(-4, -7, 1.4, 0, TAU); g.fill(); g.beginPath(); g.arc(4, -7, 1.4, 0, TAU); g.fill();
+    g.strokeStyle = TAN; g.lineWidth = 3; g.beginPath(); g.moveTo(14, -2); g.lineTo(22, 24); g.stroke();
+  }
   function drawDlg(g, t) {
     var ph = 150, py = VIEW_H - ph - 10;
     g.fillStyle = 'rgba(11,18,38,0.92)'; g.fillRect(20, py, VIEW_W - 40, ph);
     g.strokeStyle = NEON; g.lineWidth = 2; g.strokeRect(20, py, VIEW_W - 40, ph);
-    /* 全息无人机头像 */
-    g.save(); g.translate(70, py + 60);
-    g.strokeStyle = 'rgba(57,230,255,' + (0.5 + 0.3 * Math.sin(t * 4)) + ')'; g.lineWidth = 2;
-    g.beginPath(); g.arc(0, 0, 34, 0, TAU); g.stroke();
-    g.scale(0.8, 0.8); drawDrone(g, 0, 0, t); g.restore();
-    g.fillStyle = NEON; g.font = 'bold 15px sans-serif'; g.textAlign = 'left';
-    g.fillText('霞客湾 · 湾湾（2026 · 跨时空调度）', 120, py + 26);
+    var sp = SPEAKERS[(dlgLines[dlgIdx] || {}).who] || SPEAKERS.wan;
+    /* 说话人头像 */
+    g.save(); g.translate(70, py + 62);
+    g.strokeStyle = sp.col; g.globalAlpha = 0.5 + 0.3 * Math.sin(t * 4); g.lineWidth = 2;
+    g.beginPath(); g.arc(0, 0, 34, 0, TAU); g.stroke(); g.globalAlpha = 1;
+    drawFace(g, sp.face, t); g.restore();
+    g.fillStyle = sp.col; g.font = 'bold 15px sans-serif'; g.textAlign = 'left';
+    g.fillText(sp.name, 120, py + 26);
     g.fillStyle = CREAM; g.font = '17px sans-serif';
-    var line = dlgLines[dlgIdx] || '';
+    var line = (dlgLines[dlgIdx] || {}).text || '';
     var shown = line.slice(0, Math.floor(dlgChar));
     wrapText(g, shown, 120, py + 56, VIEW_W - 200, 26);
     g.fillStyle = 'rgba(247,241,225,0.6)'; g.font = '12px sans-serif'; g.textAlign = 'right';
