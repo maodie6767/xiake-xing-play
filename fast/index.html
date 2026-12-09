@@ -2163,5 +2163,9 @@
   setTimeout(function () {
     try { window.parent.postMessage({ source: 'dsh-game-studio', type: 'renders', renders: window.__renderSlots(256) }, '*'); } catch (e) { }
   }, 300);
+  /* 录屏/演示用：?autoplay=1 自动游玩 */
+  if (/[?&]autoplay=1/.test(location.search)) {
+    setInterval(function () { try { window.__autoplay(window.__gameState()); } catch (e) { } }, 100);
+  }
 })();</script>
 </body></html>
